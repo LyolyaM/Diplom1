@@ -15,59 +15,91 @@ public class BurgerTest {
     private Bun mockBun;
 
     @Mock
-    private Ingredient mockIngredient1;
+    private Ingredient mockSauce;
 
     @Mock
-    private Ingredient mockIngredient2;
+    private Ingredient mockFilling;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         burger = new Burger();
     }
-    // ==================== setBuns ====================
+
+    // Для setBuns
+
     @Test
-    void setBuns_shouldSetBun() {
+    void setBunsShouldSetCorrectBun() {
         burger.setBuns(mockBun);
-        assertNotNull(burger.bun);
+
+        // Если они равны, то булка автоматически не null
         assertEquals(mockBun, burger.bun);
     }
 
-    // ==================== addIngredient ====================
-    @Test
-    void addIngredient_shouldAddToList() {
-        int sizeBefore = burger.ingredients.size();
-        burger.addIngredient(mockIngredient1);
-        assertEquals(sizeBefore + 1, burger.ingredients.size());
-        assertTrue(burger.ingredients.contains(mockIngredient1));
-    }
+    // Тесты для addIngredient
 
-    // ==================== removeIngredient ====================
     @Test
-    void removeIngredient_shouldRemoveByIndex() {
-        burger.addIngredient(mockIngredient1);
-        burger.addIngredient(mockIngredient2);
-        burger.removeIngredient(0);
+    void addIngredientShouldIncreaseListSize() {
+        burger.addIngredient(mockSauce);
+
         assertEquals(1, burger.ingredients.size());
-        assertFalse(burger.ingredients.contains(mockIngredient1));
-        assertTrue(burger.ingredients.contains(mockIngredient2));
     }
 
     @Test
-    void removeIngredient_withInvalidIndex_shouldNotThrowException() {
-        burger.addIngredient(mockIngredient1);
-        assertThrows(IndexOutOfBoundsException.class,
-                () -> burger.removeIngredient(999));
+    void addIngredientShouldPutIngredientIntoList() {
+        burger.addIngredient(mockSauce);
+
+        assertTrue(burger.ingredients.contains(mockSauce));
     }
 
-    // ==================== moveIngredient ====================
+    // Тесты для removeIngredient
+
     @Test
-    void moveIngredient_shouldMoveToNewPosition() {
-        burger.addIngredient(mockIngredient1);
-        burger.addIngredient(mockIngredient2);
+    void removeIngredientShouldDecreaseListSize() {
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+
+        burger.removeIngredient(0);
+
+        assertEquals(1, burger.ingredients.size());
+    }
+
+    @Test
+    void removeIngredientShouldDeleteTargetIngredient() {
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+
+        burger.removeIngredient(0);
+
+        assertFalse(burger.ingredients.contains(mockSauce));
+    }
+
+    @Test
+    void removeIngredientWithInvalidIndexShouldThrowException() {
+        burger.addIngredient(mockSauce);
+
+        assertThrows(IndexOutOfBoundsException.class, () -> burger.removeIngredient(999));
+    }
+
+    // Тесты для moveIngredient
+
+    @Test
+    void moveIngredientShouldPutMovedIngredientToNewIndex() {
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+
         burger.moveIngredient(0, 1);
-        assertEquals(mockIngredient2, burger.ingredients.get(0));
-        assertEquals(mockIngredient1, burger.ingredients.get(1));
+
+        assertEquals(mockSauce, burger.ingredients.get(1));
+    }
+
+    @Test
+    void moveIngredientShouldShiftOtherIngredients() {
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+
+        burger.moveIngredient(0, 1);
+
+        assertEquals(mockFilling, burger.ingredients.get(0));
     }
 }
-

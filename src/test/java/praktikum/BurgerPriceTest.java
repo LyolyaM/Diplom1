@@ -14,10 +14,10 @@ public class BurgerPriceTest {
     private Bun mockBun;
 
     @Mock
-    private Ingredient mockIngredient1;
+    private Ingredient mockSauce;
 
     @Mock
-    private Ingredient mockIngredient2;
+    private Ingredient mockFilling;
 
     @BeforeEach
     void setUp() {
@@ -25,48 +25,74 @@ public class BurgerPriceTest {
         burger = new Burger();
     }
 
+    // Проверки возвращаемого значения (assertEquals)
+
     @Test
-    void getPrice_withoutIngredients_shouldReturnDoubleBunPrice() {
+    void getPriceWithoutIngredientsShouldReturnDoubleBunPrice() {
         when(mockBun.getPrice()).thenReturn(100.0f);
         burger.setBuns(mockBun);
 
         float price = burger.getPrice();
 
         assertEquals(200.0f, price, 0.001);
-        verify(mockBun, times(1)).getPrice();
     }
 
     @Test
-    void getPrice_withIngredients_shouldSumAllPrices() {
+    void getPriceWithIngredientsShouldSumAllPrices() {
         when(mockBun.getPrice()).thenReturn(50.0f);
-        when(mockIngredient1.getPrice()).thenReturn(30.0f);
-        when(mockIngredient2.getPrice()).thenReturn(20.0f);
+        when(mockSauce.getPrice()).thenReturn(30.0f);
+        when(mockFilling.getPrice()).thenReturn(20.0f);
 
         burger.setBuns(mockBun);
-        burger.addIngredient(mockIngredient1);
-        burger.addIngredient(mockIngredient2);
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
 
         float price = burger.getPrice();
 
         assertEquals(150.0f, price, 0.001);
-        verify(mockBun, times(1)).getPrice();
-        verify(mockIngredient1, times(1)).getPrice();
-        verify(mockIngredient2, times(1)).getPrice();
     }
 
     @Test
-    void getPrice_withManyIngredients_shouldSumAll() {
+    void getPriceWithManyIngredientsShouldSumAll() {
         when(mockBun.getPrice()).thenReturn(100.0f);
-        when(mockIngredient1.getPrice()).thenReturn(10.0f);
-        when(mockIngredient2.getPrice()).thenReturn(20.0f);
+        when(mockSauce.getPrice()).thenReturn(10.0f);
+        when(mockFilling.getPrice()).thenReturn(20.0f);
 
         burger.setBuns(mockBun);
-        burger.addIngredient(mockIngredient1);
-        burger.addIngredient(mockIngredient2);
-        burger.addIngredient(mockIngredient1); // добавили ещё один
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+        burger.addIngredient(mockSauce);
 
         float price = burger.getPrice();
 
-        assertEquals(200.0f + 10.0f + 20.0f + 10.0f, price, 0.001);
+        assertEquals(240.0f, price, 0.001);
+    }
+
+    //  Проверки поведения и вызовов методов (verify)
+
+    @Test
+    void getPriceShouldCallGetPriceOnBun() {
+        when(mockBun.getPrice()).thenReturn(100.0f);
+        burger.setBuns(mockBun);
+
+        burger.getPrice();
+
+        verify(mockBun, times(1)).getPrice();
+    }
+
+    @Test
+    void getPriceShouldCallGetPriceOnIngredients() {
+        when(mockBun.getPrice()).thenReturn(50.0f);
+        when(mockSauce.getPrice()).thenReturn(30.0f);
+        when(mockFilling.getPrice()).thenReturn(20.0f);
+
+        burger.setBuns(mockBun);
+        burger.addIngredient(mockSauce);
+        burger.addIngredient(mockFilling);
+
+        burger.getPrice();
+
+        verify(mockSauce, times(1)).getPrice();
+        verify(mockFilling, times(1)).getPrice();
     }
 }

@@ -33,7 +33,7 @@ public class BurgerParameterizedTest {
             "0.0, 10.0, 10.0",
             "200.0, 0.0, 400.0"
     })
-    void getPrice_withDifferentPrices_shouldReturnCorrectSum(float bunPrice, float ingredientPrice, float expected) {
+    void getPriceWithDifferentPricesShouldReturnCorrectSum(float bunPrice, float ingredientPrice, float expected) {
         when(mockBun.getPrice()).thenReturn(bunPrice);
         when(mockIngredient.getPrice()).thenReturn(ingredientPrice);
 
@@ -47,7 +47,7 @@ public class BurgerParameterizedTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 3, 5, 10})
-    void getPrice_withDifferentIngredientCount_shouldCalculateCorrectly(int ingredientCount) {
+    void getPriceWithDifferentIngredientCountShouldCalculateCorrectly(int ingredientCount) {
         when(mockBun.getPrice()).thenReturn(100.0f);
         when(mockIngredient.getPrice()).thenReturn(50.0f);
 

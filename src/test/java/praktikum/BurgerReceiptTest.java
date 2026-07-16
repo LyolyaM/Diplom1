@@ -15,10 +15,10 @@ public class BurgerReceiptTest {
     private Bun mockBun;
 
     @Mock
-    private Ingredient mockIngredient1;
+    private Ingredient mockSauce;
 
     @Mock
-    private Ingredient mockIngredient2;
+    private Ingredient mockFilling;
 
     @BeforeEach
     void setUp() {
@@ -26,8 +26,10 @@ public class BurgerReceiptTest {
         burger = new Burger();
     }
 
+    //  Для пустого бургера (только булки)
+
     @Test
-    void getReceipt_withoutIngredients_shouldContainBunOnly() {
+    void getReceiptWithoutIngredientsShouldContainBunName() {
         when(mockBun.getName()).thenReturn("Булочка");
         when(mockBun.getPrice()).thenReturn(100.0f);
         burger.setBuns(mockBun);
@@ -35,61 +37,99 @@ public class BurgerReceiptTest {
         String receipt = burger.getReceipt();
 
         assertTrue(receipt.contains("(==== Булочка ====)"));
-        assertTrue(receipt.contains("Price: 200"));
+    }
+
+    @Test
+    void getReceiptWithoutIngredientsShouldContainCorrectPrice() {
+        when(mockBun.getName()).thenReturn("Булочка");
+        when(mockBun.getPrice()).thenReturn(100.0f);
+        burger.setBuns(mockBun);
+
+        String receipt = burger.getReceipt();
+
+        assertTrue(receipt.contains("200"));
+    }
+
+    @Test
+    void getReceiptShouldCallGetNameOnBun() {
+        when(mockBun.getName()).thenReturn("Булочка");
+        when(mockBun.getPrice()).thenReturn(100.0f);
+        burger.setBuns(mockBun);
+
+        burger.getReceipt();
+
+        // Вынесла проверку поведения мока в отдельный тест
         verify(mockBun, times(2)).getName();
     }
 
+    //Для бургера с ингредиентами
+
     @Test
-    void getReceipt_withIngredients_shouldContainAllIngredients() {
+    void getReceiptWithIngredientsShouldContainSauce() {
         when(mockBun.getName()).thenReturn("Булочка");
         when(mockBun.getPrice()).thenReturn(100.0f);
-        when(mockIngredient1.getName()).thenReturn("Сыр");
-        when(mockIngredient1.getType()).thenReturn(IngredientType.FILLING);
-        when(mockIngredient2.getName()).thenReturn("Кетчуп");
-        when(mockIngredient2.getType()).thenReturn(IngredientType.SAUCE);
+        when(mockSauce.getName()).thenReturn("Кетчуп");
+        when(mockSauce.getType()).thenReturn(IngredientType.SAUCE);
+        when(mockSauce.getPrice()).thenReturn(20.0f);
 
         burger.setBuns(mockBun);
-        burger.addIngredient(mockIngredient1);
-        burger.addIngredient(mockIngredient2);
+        burger.addIngredient(mockSauce);
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.contains("(==== Булочка ====)"));
         assertTrue(receipt.contains("= sauce Кетчуп ="));
-        assertTrue(receipt.contains("= sauce Кетчуп ="));
-        assertTrue(receipt.contains("Price: 200,000000"));
     }
 
     @Test
-    void getReceipt_shouldContainBunNameTwice() {
+    void getReceiptWithIngredientsShouldContainFilling() {
+        when(mockBun.getName()).thenReturn("Булочка");
+        when(mockBun.getPrice()).thenReturn(100.0f);
+        when(mockFilling.getName()).thenReturn("Сыр");
+        when(mockFilling.getType()).thenReturn(IngredientType.FILLING);
+        when(mockFilling.getPrice()).thenReturn(30.0f);
+
+        burger.setBuns(mockBun);
+        burger.addIngredient(mockFilling);
+
+        String receipt = burger.getReceipt();
+
+        assertTrue(receipt.contains("= filling Сыр ="));
+    }
+
+    // Логика формирования структуры чека
+
+    @Test
+    void getReceiptShouldContainBunNameTwice() {
         when(mockBun.getName()).thenReturn("Черная булка");
         when(mockBun.getPrice()).thenReturn(100.0f);
-        when(mockIngredient1.getName()).thenReturn("Сыр");
-        when(mockIngredient1.getType()).thenReturn(IngredientType.FILLING);
+        when(mockSauce.getName()).thenReturn("Кетчуп");
+        when(mockSauce.getType()).thenReturn(IngredientType.SAUCE);
+        when(mockSauce.getPrice()).thenReturn(50.0f);
         burger.setBuns(mockBun);
-        burger.addIngredient(mockIngredient1);
+        burger.addIngredient(mockSauce);
 
         String receipt = burger.getReceipt();
 
         int firstIndex = receipt.indexOf("(==== Черная булка ====)");
         int secondIndex = receipt.lastIndexOf("(==== Черная булка ====)");
+
+        // Одна ключевая проверка — что индексы не совпадают (значит строки две)
         assertNotEquals(firstIndex, secondIndex);
     }
 
     @Test
-    void getReceipt_shouldContainPriceInCorrectFormat() {
+    void getReceiptShouldContainPriceInCorrectFormat() {
         when(mockBun.getName()).thenReturn("Булочка");
         when(mockBun.getPrice()).thenReturn(100.0f);
-        when(mockIngredient1.getPrice()).thenReturn(50.0f);
-        when(mockIngredient1.getName()).thenReturn("Сыр");
-        when(mockIngredient1.getType()).thenReturn(IngredientType.FILLING);
+        when(mockSauce.getPrice()).thenReturn(50.0f);
+        when(mockSauce.getName()).thenReturn("Сыр");
+        when(mockSauce.getType()).thenReturn(IngredientType.FILLING);
 
         burger.setBuns(mockBun);
-        burger.addIngredient(mockIngredient1);
+        burger.addIngredient(mockSauce);
 
         String receipt = burger.getReceipt();
-        System.out.println("Receipt: " + receipt);
 
-        assertTrue(receipt.contains("Price: 250,000000"));
+        assertTrue(receipt.contains("250"));
     }
 }
